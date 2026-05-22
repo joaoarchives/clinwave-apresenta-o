@@ -1,0 +1,845 @@
+fly logs<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clinwave — Apresentação</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green:       #1B5235;
+  --green-mid:   #2A6B44;
+  --green-light: #3A8A58;
+  --green-pale:  #EBF2ED;
+  --green-faint: #F4F8F5;
+  --white:       #FAFAF8;
+  --ink:         #141C14;
+  --ink-muted:   #5A6B5C;
+  --border:      #2A3D2A;
+  --serif: 'Instrument Serif', Georgia, serif;
+  --sans:  'DM Sans', system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { width: 100%; height: 100%; overflow: hidden; background: var(--ink); font-family: var(--sans); }
+
+/* ── DECK ── */
+.deck {
+  position: relative;
+  width: 100vw; height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--ink);
+}
+
+/* ── SLIDE ── */
+.slide {
+  position: absolute;
+  width: min(100vw, calc(100vh * 16/9));
+  height: min(100vh, calc(100vw * 9/16));
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+}
+.slide.active { display: flex; }
+
+/* ── PROGRESS ── */
+.progress {
+  position: fixed; top: 0; left: 0; height: 2px;
+  background: var(--green-light); transition: width .35s ease; z-index: 100;
+}
+
+/* ── NAV ── */
+.nav {
+  position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 18px; z-index: 100;
+}
+.nav-btn {
+  width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255,255,255,.2);
+  background: rgba(255,255,255,.07); color: var(--white); font-size: 15px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; transition: background .2s;
+}
+.nav-btn:hover { background: rgba(255,255,255,.16); }
+.nav-counter { font-size: 12px; color: rgba(255,255,255,.45); letter-spacing: .08em; }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp   { from { opacity:0; transform:translateY(28px); } to { opacity:1; transform:none; } }
+@keyframes fadeIn   { from { opacity:0; } to { opacity:1; } }
+@keyframes scaleIn  { from { opacity:0; transform:scale(.92); } to { opacity:1; transform:scale(1); } }
+@keyframes countUp  { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
+
+.anim-fade-up   { animation: fadeUp  .65s ease-out both; }
+.anim-scale-in  { animation: scaleIn .55s ease-out both; }
+.anim-fade-in   { animation: fadeIn  .5s  ease-out both; }
+.d1 { animation-delay:.1s; } .d2 { animation-delay:.25s; } .d3 { animation-delay:.4s; }
+.d4 { animation-delay:.55s; } .d5 { animation-delay:.7s; } .d6 { animation-delay:.85s; }
+
+/* ======================================================
+   SLIDE 1 — CAPA
+====================================================== */
+.s1 {
+  background: linear-gradient(160deg, #0e2a1c 0%, #1B5235 55%, #0e2a1c 100%);
+  align-items: center; justify-content: center; text-align: center; padding: 6% 8%;
+  position: relative;
+}
+.s1::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(58,138,88,.18) 0%, transparent 70%);
+}
+.s1 .logo-wrap { display: flex; align-items: center; gap: 12px; justify-content: center; margin-bottom: 3vh; }
+.s1 .logo-icon { width: clamp(36px,5vw,56px); height: clamp(36px,5vw,56px); }
+.s1 .logo-name { font-size: clamp(22px,3.2vw,40px); font-family: var(--sans); font-weight: 700; color: var(--white); letter-spacing: -.01em; }
+.s1 .logo-name span { color: var(--green-pale); }
+.s1 h1 {
+  font-family: var(--serif); font-size: clamp(28px,5.5vw,68px); font-weight: 400; font-style: italic;
+  color: var(--white); line-height: 1.1; max-width: 820px; margin: 0 auto 2vh;
+  position: relative; z-index: 1;
+}
+.s1 h1 em { font-style: normal; color: #7dd3a8; }
+.s1 .sub { font-size: clamp(13px,1.8vw,20px); color: rgba(255,255,255,.65); max-width: 540px; margin: 0 auto 3.5vh; position: relative; z-index: 1; }
+.s1 .badge { display: inline-flex; align-items: center; gap: 7px; padding: 7px 18px; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; font-size: 12px; color: rgba(255,255,255,.6); position: relative; z-index: 1; }
+.s1 .badge::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 6px #4ade80; }
+
+/* ======================================================
+   SLIDE 2 — PROBLEMA
+====================================================== */
+.s2 { background: #0e1e14; padding: 5% 7%; justify-content: center; }
+.slide-label { font-size: clamp(9px,1vw,11px); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--green-light); margin-bottom: 1.5vh; }
+.slide-h2 { font-family: var(--serif); font-size: clamp(22px,4vw,50px); color: var(--white); line-height: 1.15; margin-bottom: 4vh; }
+.slide-h2 strong { color: #7dd3a8; font-style: italic; }
+.problem-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: clamp(10px,1.5vw,20px); }
+.problem-card {
+  background: rgba(255,255,255,.04); border: 1px solid var(--border);
+  border-radius: 14px; padding: clamp(16px,2.2vw,28px);
+}
+.problem-card .icon { font-size: clamp(22px,3vw,38px); margin-bottom: 12px; }
+.problem-card h3 { font-size: clamp(13px,1.5vw,18px); font-weight: 600; color: var(--white); margin-bottom: 8px; }
+.problem-card p { font-size: clamp(11px,1.1vw,14px); color: rgba(255,255,255,.55); line-height: 1.5; }
+.problem-card.red   { border-color: rgba(239,68,68,.35); }
+.problem-card.amber { border-color: rgba(245,158,11,.35); }
+.problem-card.blue  { border-color: rgba(99,102,241,.35); }
+
+/* ======================================================
+   SLIDE 3 — O QUE VOCÊ GANHA
+====================================================== */
+.s3 { background: #0e1e14; padding: 5% 7%; justify-content: center; }
+.gain-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(10px,1.5vw,20px); margin-bottom: 3vh; }
+.gain-item {
+  background: linear-gradient(135deg, rgba(27,82,53,.35) 0%, rgba(42,107,68,.18) 100%);
+  border: 1px solid rgba(58,138,88,.3);
+  border-radius: 14px; padding: clamp(16px,2vw,26px);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.gain-item .gain-n { font-size: clamp(26px,4vw,52px); font-family: var(--serif); color: #7dd3a8; line-height: 1; }
+.gain-item .gain-lbl { font-size: clamp(10px,1.1vw,13px); color: rgba(255,255,255,.65); }
+.gain-vs {
+  background: linear-gradient(135deg, rgba(27,82,53,.7) 0%, rgba(42,107,68,.6) 100%);
+  border: 1px solid rgba(58,138,88,.55); border-radius: 14px;
+  padding: clamp(14px,1.8vw,22px); text-align: center;
+}
+.gain-vs .gain-n { font-size: clamp(22px,3.5vw,44px); font-family: var(--serif); color: var(--white); }
+.gain-vs .gain-lbl { font-size: clamp(10px,1.1vw,13px); color: rgba(255,255,255,.8); }
+
+/* ======================================================
+   SLIDE 4 — A SOFIA
+====================================================== */
+.s4 {
+  background: linear-gradient(150deg, #0e2a1c 0%, #1B5235 100%);
+  padding: 5% 7%; flex-direction: row; align-items: center; justify-content: center; gap: 5%;
+}
+.s4-left { flex: 1; max-width: 50%; }
+.s4-right { flex: 1; max-width: 45%; display: flex; justify-content: center; }
+.sofia-title { font-size: clamp(11px,1.2vw,14px); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #7dd3a8; margin-bottom: 1.5vh; }
+.sofia-h { font-family: var(--serif); font-size: clamp(26px,4.5vw,58px); color: var(--white); line-height: 1.1; margin-bottom: 2.5vh; }
+.sofia-h em { font-style: italic; color: #a7f3d0; }
+.sofia-desc { font-size: clamp(12px,1.3vw,16px); color: rgba(255,255,255,.7); line-height: 1.65; margin-bottom: 3vh; }
+.sofia-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.15); border-radius: 999px; padding: 5px 14px; font-size: clamp(10px,1vw,13px); color: rgba(255,255,255,.8); }
+
+/* WhatsApp mockup */
+.wa-mock {
+  background: #111b21; border-radius: 18px; width: min(260px, 90%);
+  padding: 14px 0; box-shadow: 0 24px 60px rgba(0,0,0,.5);
+  font-family: var(--sans);
+}
+.wa-header { display: flex; align-items: center; gap: 10px; padding: 0 14px 12px; border-bottom: 1px solid rgba(255,255,255,.07); }
+.wa-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--green); display: flex; align-items: center; justify-content: center; font-size: 16px; }
+.wa-name { font-size: 13px; font-weight: 600; color: var(--white); }
+.wa-status { font-size: 10px; color: #4ade80; }
+.wa-msgs { padding: 12px 14px; display: flex; flex-direction: column; gap: 7px; }
+.msg { max-width: 85%; padding: 7px 10px; border-radius: 8px; font-size: 11px; line-height: 1.4; }
+.msg.bot  { background: #1e3a2a; color: rgba(255,255,255,.88); align-self: flex-start; border-bottom-left-radius: 2px; }
+.msg.user { background: #2a6b44; color: rgba(255,255,255,.9); align-self: flex-end; border-bottom-right-radius: 2px; }
+.msg-time { font-size: 9px; opacity: .5; text-align: right; margin-top: 3px; }
+
+/* ======================================================
+   SLIDE 5 — COMO FUNCIONA
+====================================================== */
+.s5 { background: #0e1e14; padding: 5% 7%; justify-content: center; }
+.steps-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: clamp(10px,1.5vw,20px); margin-top: 1vh; }
+.step-card {
+  background: rgba(255,255,255,.03); border: 1px solid var(--border); border-radius: 16px;
+  padding: clamp(16px,2.2vw,30px); position: relative;
+}
+.step-num {
+  font-family: var(--serif); font-size: clamp(36px,5vw,64px); color: rgba(58,138,88,.25);
+  line-height: 1; margin-bottom: 12px; font-style: italic;
+}
+.step-card h3 { font-size: clamp(13px,1.5vw,18px); font-weight: 600; color: var(--white); margin-bottom: 8px; }
+.step-card p  { font-size: clamp(10px,1.1vw,14px); color: rgba(255,255,255,.55); line-height: 1.55; }
+.step-tag { display: inline-block; font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; background: rgba(58,138,88,.2); color: #7dd3a8; border-radius: 4px; padding: 2px 8px; margin-bottom: 10px; }
+
+/* ======================================================
+   SLIDE 6 — FUNCIONALIDADES
+====================================================== */
+.s6 { background: #0e1e14; padding: 5% 7%; justify-content: center; }
+.feat-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: clamp(10px,1.5vw,18px); }
+.feat-card {
+  background: rgba(255,255,255,.03); border: 1px solid var(--border); border-radius: 14px;
+  padding: clamp(14px,2vw,26px); display: flex; gap: 16px; align-items: flex-start;
+  transition: border-color .2s;
+}
+.feat-card:hover { border-color: rgba(58,138,88,.5); }
+.feat-icon { width: clamp(36px,4vw,52px); height: clamp(36px,4vw,52px); border-radius: 12px; background: rgba(27,82,53,.5); border: 1px solid rgba(58,138,88,.3); display: flex; align-items: center; justify-content: center; font-size: clamp(16px,2vw,24px); flex-shrink: 0; }
+.feat-text h3 { font-size: clamp(12px,1.4vw,16px); font-weight: 600; color: var(--white); margin-bottom: 5px; }
+.feat-text p  { font-size: clamp(10px,1vw,13px); color: rgba(255,255,255,.5); line-height: 1.5; }
+
+/* ======================================================
+   SLIDE 7 — PAINEL
+====================================================== */
+.s7 { background: #0e1e14; padding: 4.5% 6.5%; justify-content: center; }
+.panel-layout { display: grid; grid-template-columns: 1fr 1.4fr; gap: clamp(14px,2vw,28px); align-items: start; }
+.metric-stack { display: flex; flex-direction: column; gap: clamp(8px,1.2vw,14px); }
+.metric-card {
+  background: rgba(255,255,255,.04); border: 1px solid var(--border); border-radius: 12px;
+  padding: clamp(12px,1.5vw,18px);
+}
+.metric-card .m-lbl { font-size: 9px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #7dd3a8; margin-bottom: 4px; }
+.metric-card .m-val { font-size: clamp(18px,2.5vw,30px); font-family: var(--serif); color: var(--white); }
+.metric-card .m-sub { font-size: 10px; color: rgba(255,255,255,.4); margin-top: 3px; }
+.chart-wrap { background: rgba(255,255,255,.03); border: 1px solid var(--border); border-radius: 14px; padding: clamp(14px,2vw,22px); }
+.chart-title { font-size: clamp(11px,1.2vw,14px); font-weight: 500; color: rgba(255,255,255,.7); margin-bottom: 14px; }
+
+/* ======================================================
+   SLIDE 8 — ESPECIALIDADES
+====================================================== */
+.s8 { background: #0e1e14; padding: 5% 7%; justify-content: center; }
+.spec-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: clamp(8px,1.2vw,16px); }
+.spec-card {
+  background: rgba(255,255,255,.03); border: 1px solid var(--border); border-radius: 14px;
+  padding: clamp(14px,2vw,24px);
+}
+.spec-card .s-icon { font-size: clamp(22px,2.8vw,36px); margin-bottom: 8px; }
+.spec-card h3 { font-size: clamp(12px,1.4vw,16px); font-weight: 600; color: var(--white); margin-bottom: 6px; }
+.spec-card p  { font-size: clamp(9px,1vw,12px); color: rgba(255,255,255,.5); line-height: 1.5; }
+.spec-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.spec-tag { background: rgba(27,82,53,.4); border: 1px solid rgba(58,138,88,.3); border-radius: 4px; font-size: 9px; color: #7dd3a8; padding: 2px 7px; }
+
+/* ======================================================
+   SLIDE 9 — SEGURANÇA
+====================================================== */
+.s9 {
+  background: linear-gradient(160deg, #0a1a0e 0%, #1B5235 50%, #0a1a0e 100%);
+  padding: 5% 7%; justify-content: center; align-items: center; text-align: center;
+}
+.sec-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: clamp(10px,1.4vw,18px); max-width: 780px; margin: 3vh auto 0; }
+.sec-card {
+  background: rgba(0,0,0,.3); border: 1px solid rgba(58,138,88,.3); border-radius: 14px;
+  padding: clamp(14px,2vw,22px); text-align: left;
+}
+.sec-card .s-icon { font-size: clamp(20px,2.5vw,30px); margin-bottom: 8px; }
+.sec-card h3 { font-size: clamp(12px,1.4vw,16px); font-weight: 600; color: var(--white); margin-bottom: 5px; }
+.sec-card p  { font-size: clamp(10px,1vw,13px); color: rgba(255,255,255,.55); line-height: 1.5; }
+
+/* ======================================================
+   SLIDE 10 — INVESTIMENTO
+====================================================== */
+.s10 { background: #0e1e14; padding: 5% 7%; justify-content: center; }
+.plans-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: clamp(10px,1.5vw,18px); }
+.plan-card {
+  background: rgba(255,255,255,.03); border: 1px solid var(--border); border-radius: 16px;
+  padding: clamp(16px,2.2vw,28px); display: flex; flex-direction: column;
+}
+.plan-card.featured {
+  background: linear-gradient(160deg,rgba(27,82,53,.6),rgba(42,107,68,.5));
+  border-color: rgba(58,138,88,.6);
+}
+.plan-badge { font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #7dd3a8; margin-bottom: 8px; }
+.plan-card h3 { font-size: clamp(13px,1.5vw,18px); font-weight: 600; color: var(--white); margin-bottom: 4px; }
+.plan-price { font-size: clamp(22px,3.2vw,38px); font-family: var(--serif); color: var(--white); line-height: 1; margin: 10px 0; }
+.plan-price sup { font-size: 50%; vertical-align: top; margin-top: .3em; color: rgba(255,255,255,.6); font-family: var(--sans); }
+.plan-price sub { font-size: 40%; color: rgba(255,255,255,.5); font-family: var(--sans); }
+.plan-desc { font-size: clamp(9px,1vw,12px); color: rgba(255,255,255,.5); margin-bottom: 14px; }
+.plan-setup { font-size: clamp(10px,1.05vw,13px); color: #7dd3a8; margin: -4px 0 12px; padding: 6px 10px; background: rgba(58,138,88,.12); border: 1px solid rgba(58,138,88,.25); border-radius: 8px; display: inline-block; font-weight: 500; }
+.plan-setup strong { color: var(--white); font-weight: 600; }
+/* Calculator slide */
+.calc-intro { font-size: clamp(12px,1.3vw,16px); color: rgba(255,255,255,.65); line-height: 1.6; margin-bottom: 3vh; max-width: 720px; }
+.calc-promo { display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px; background: linear-gradient(135deg, rgba(245,158,11,.18), rgba(245,158,11,.08)); border: 1px solid rgba(245,158,11,.4); border-radius: 999px; font-size: clamp(11px,1.15vw,14px); color: #fbbf24; margin-bottom: 3vh; font-weight: 500; }
+.calc-promo strong { color: #fde68a; font-weight: 700; }
+.calc-promo .promo-pulse { width: 8px; height: 8px; border-radius: 50%; background: #fbbf24; box-shadow: 0 0 8px #fbbf24; animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+.calc-footer { margin-top: 2.5vh; padding: clamp(14px,1.8vw,22px); background: rgba(255,255,255,.03); border: 1px solid var(--border); border-radius: 12px; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+.calc-footer-left { font-size: clamp(11px,1.15vw,14px); color: rgba(255,255,255,.7); }
+.calc-footer-left strong { color: var(--white); font-weight: 600; }
+.calc-footer-right { font-size: clamp(10px,1vw,12px); color: #7dd3a8; font-weight: 500; }
+.plan-items { list-style: none; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.plan-items li { font-size: clamp(9px,1vw,12px); color: rgba(255,255,255,.7); display: flex; gap: 6px; align-items: flex-start; }
+.plan-items li::before { content: '✓'; color: #7dd3a8; font-weight: 700; flex-shrink: 0; }
+.plan-note { font-size: clamp(8px,.9vw,11px); color: rgba(255,255,255,.35); margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px; }
+
+/* ======================================================
+   SLIDE 11 — FAQ / OBJEÇÕES
+====================================================== */
+.s11 { background: #0e1e14; padding: 5% 7%; justify-content: center; }
+.faq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(10px,1.4vw,18px); }
+.faq-card {
+  background: rgba(255,255,255,.03); border: 1px solid var(--border); border-radius: 14px;
+  padding: clamp(14px,2vw,22px);
+}
+.faq-card .faq-q { font-size: clamp(11px,1.2vw,15px); font-weight: 600; color: #7dd3a8; margin-bottom: 7px; display: flex; gap: 8px; align-items: flex-start; }
+.faq-card .faq-q::before { content: '?'; background: rgba(58,138,88,.3); color: #7dd3a8; border-radius: 50%; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0; margin-top: 1px; }
+.faq-card .faq-a { font-size: clamp(10px,1.05vw,13px); color: rgba(255,255,255,.6); line-height: 1.55; }
+
+/* ======================================================
+   SLIDE 12 — CTA
+====================================================== */
+.s12 {
+  background: linear-gradient(150deg, #0e2a1c 0%, #1B5235 60%, #0e2a1c 100%);
+  align-items: center; justify-content: center; text-align: center; padding: 6% 8%;
+  position: relative;
+}
+.s12::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 80% 70% at 50% 50%, rgba(58,138,88,.15), transparent 65%);
+}
+.cta-h { font-family: var(--serif); font-size: clamp(28px,5vw,62px); font-style: italic; color: var(--white); line-height: 1.1; margin-bottom: 1.5vh; position: relative; z-index: 1; }
+.cta-h em { font-style: normal; color: #a7f3d0; }
+.cta-sub { font-size: clamp(13px,1.5vw,18px); color: rgba(255,255,255,.65); margin-bottom: 4vh; max-width: 520px; position: relative; z-index: 1; }
+.cta-steps { display: flex; gap: clamp(10px,2vw,28px); justify-content: center; margin-bottom: 4.5vh; position: relative; z-index: 1; }
+.cta-step { text-align: center; max-width: 140px; }
+.cta-step .cs-num { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); color: var(--white); font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px; }
+.cta-step p { font-size: clamp(10px,1.05vw,13px); color: rgba(255,255,255,.65); line-height: 1.4; }
+.cta-contacts { display: flex; gap: clamp(10px,2vw,20px); justify-content: center; position: relative; z-index: 1; }
+.cta-btn {
+  display: inline-flex; align-items: center; gap: 8px; padding: clamp(10px,1.2vw,14px) clamp(18px,2.5vw,28px);
+  border-radius: 999px; font-size: clamp(12px,1.2vw,15px); font-weight: 500; font-family: var(--sans); cursor: pointer; border: none;
+  transition: transform .15s, opacity .15s;
+}
+.cta-btn:hover { transform: translateY(-2px); opacity: .9; }
+.btn-primary { background: var(--white); color: var(--green); }
+.btn-ghost   { background: rgba(255,255,255,.1); color: var(--white); border: 1px solid rgba(255,255,255,.25) !important; }
+</style>
+</head>
+<body>
+
+<div class="progress" id="bar"></div>
+
+<div class="deck">
+
+<!-- ══════════════════════════════
+     SLIDE 1 — CAPA
+══════════════════════════════ -->
+<div class="slide s1 active">
+  <div class="logo-wrap anim-fade-in">
+    <svg class="logo-icon" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="44" height="44" rx="10" fill="#1B5235"/>
+      <path d="M6 5 C6 3.3 7.3 2 9 2 L35 2 C36.7 2 38 3.3 38 5 L38 26 C38 27.7 36.7 29 35 29 L18 29 L11 38 L11 29 C9.3 29 8 27.7 8 26 Z" fill="#1B5235" stroke="white" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M13 16.5 C15.5 16.5 17 12 19.5 12 C22 12 23.5 21 26 21 C28.5 21 30 16.5 32 16.5" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
+    </svg>
+    <span class="logo-name">clin<span>wave</span></span>
+  </div>
+  <h1 class="anim-fade-up d1">
+    Pacientes que agendam, confirmam<br>e <em>pagam</em> direto no WhatsApp.
+  </h1>
+  <p class="sub anim-fade-up d2">
+    Conheça a Sofia — a assistente com IA que cuida do agendamento da sua clínica 24 horas por dia, enquanto você foca em atender.
+  </p>
+  <div class="badge anim-fade-up d3">Apresentação Clinwave · 2026</div>
+</div>
+
+<!-- ══════════════════════════════
+     SLIDE 2 — PROBLEMA
+══════════════════════════════ -->
+<div class="slide s2">
+  <p class="slide-label anim-fade-in">O Problema</p>
+  <h2 class="slide-h2 anim-fade-up d1">Sua agenda <strong>perde dinheiro</strong><br>todos os dias.</h2>
+  <div class="problem-grid">
+    <div class="problem-card red anim-fade-up d2">
+      <div class="icon">🚪</div>
+      <h3>Faltas sem aviso</h3>
+      <p>Pacientes confirmam pelo WhatsApp e simplesmente não aparecem. Slot perdido, receita evaporada.</p>
+    </div>
+    <div class="problem-card amber anim-fade-up d3">
+      <div class="icon">🌙</div>
+      <h3>Agendamentos às 23h</h3>
+      <p>Paciente tenta marcar fora do horário comercial. Sem resposta, vai para o concorrente.</p>
+    </div>
+    <div class="problem-card blue anim-fade-up d4">
+      <div class="icon">📋</div>
+      <h3>Secretária sobrecarregada</h3>
+      <p>Horas por dia respondendo "qual horário disponível?" e confirmando consultas manualmente.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     SLIDE 3 — CUSTO DA INAÇÃO
+══════════════════════════════ -->
+<div class="slide s3">
+  <p class="slide-label anim-fade-in">O que você ganha</p>
+  <h2 class="slide-h2 anim-fade-up d1">Mais agenda cheia,<br><strong>menos trabalho operacional.</strong></h2>
+  <div class="gain-grid">
+    <div class="gain-item anim-scale-in d2">
+      <span class="gain-n">+ R$&nbsp;3.600</span>
+      <span class="gain-lbl">de receita recuperada por mês — faltas evitadas com pagamento antecipado e confirmações automáticas</span>
+    </div>
+    <div class="gain-item anim-scale-in d3">
+      <span class="gain-n">+ 60h</span>
+      <span class="gain-lbl">livres por mês na secretária — Sofia responde "qual horário disponível?" 24h, sozinha</span>
+    </div>
+    <div class="gain-item anim-scale-in d4">
+      <span class="gain-n">+ 30%</span>
+      <span class="gain-lbl">de novos agendamentos — pacientes que chegam fora do expediente são atendidos na hora</span>
+    </div>
+    <div class="gain-vs anim-scale-in d5">
+      <span class="gain-n">A partir de R$&nbsp;297<sub>/mês</sub></span>
+      <span class="gain-lbl" style="margin-top:6px;display:block">Serviço gerenciado completo — Sofia + painel + suporte</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     SLIDE 4 — A SOFIA
+══════════════════════════════ -->
+<div class="slide s4">
+  <div class="s4-left">
+    <p class="sofia-title anim-fade-in">Conheça a Sofia</p>
+    <h2 class="sofia-h anim-fade-up d1">
+      IA que fala<br>como humana,<br><em>trabalha como máquina.</em>
+    </h2>
+    <p class="sofia-desc anim-fade-up d2">
+      A Sofia é a sua secretária virtual integrada ao WhatsApp Business. Entende linguagem natural, agenda, cobra antecipado e confirma consultas — tudo de forma autônoma, 24h por dia, 7 dias por semana.
+    </p>
+    <div class="sofia-pills anim-fade-up d3">
+      <span class="pill">✓ Sem app para instalar</span>
+      <span class="pill">✓ No seu número</span>
+      <span class="pill">✓ Whitelabel </span>
+      <span class="pill">✓ LGPD compliant</span>
+    </div>
+  </div>
+  <div class="s4-right anim-scale-in d2">
+    <div class="wa-mock">
+      <div class="wa-header">
+        <div class="wa-avatar">🏥</div>
+        <div>
+          <div class="wa-name">Clínica Dr. Paulo</div>
+          <div class="wa-status">● Sofia online</div>
+        </div>
+      </div>
+      <div class="wa-msgs">
+        <div class="msg user">Olá! Gostaria de marcar uma consulta</div>
+        <div class="msg bot">Olá! 😊 Fico feliz em ajudar. Qual serviço você procura?<br>• Primeira consulta<br>• Retorno<div class="msg-time">09:14 ✓✓</div></div>
+        <div class="msg user">Primeira consulta</div>
+        <div class="msg bot">Ótimo! Temos horários disponíveis para esta semana. Prefere manhã ou tarde?<div class="msg-time">09:14 ✓✓</div></div>
+        <div class="msg user">Manhã, quarta-feira</div>
+        <div class="msg bot">Perfeito! Quarta às 9h com Dr. Paulo — R$ 280. Aqui está o link de pagamento via PIX: 🔗<div class="msg-time">09:15 ✓✓</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     SLIDE 5 — COMO FUNCIONA
+══════════════════════════════ -->
+<div class="slide s5">
+  <p class="slide-label anim-fade-in">Implementação</p>
+  <h2 class="slide-h2 anim-fade-up d1">Em funcionamento<br><strong>em até 48 horas.</strong></h2>
+  <div class="steps-grid">
+    <div class="step-card anim-fade-up d2">
+      <span class="step-tag">Dia 1</span>
+      <div class="step-num">01</div>
+      <h3>Configuramos tudo</h3>
+      <p>Nossa equipe conecta o WhatsApp Business, cadastra serviços, horários, preços e treina a Sofia com o vocabulário da sua especialidade.</p>
+    </div>
+    <div class="step-card anim-fade-up d3">
+      <span class="step-tag">Contínuo</span>
+      <div class="step-num">02</div>
+      <h3>Sofia atende e agenda</h3>
+      <p>A Sofia passa a atender todos os pacientes, agendar, enviar link de pagamento, confirmar e lembrar — sem intervenção humana.</p>
+    </div>
+    <div class="step-card anim-fade-up d4">
+      <span class="step-tag">Tempo Real</span>
+      <div class="step-num">03</div>
+      <h3>Você acompanha no painel</h3>
+      <p>Visualize agendamentos, pagamentos, conversas e relatórios a qualquer hora, de qualquer lugar, pelo painel web Clinwave.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     SLIDE 6 — FUNCIONALIDADES
+══════════════════════════════ -->
+<div class="slide s6">
+  <p class="slide-label anim-fade-in">O que está incluído</p>
+  <h2 class="slide-h2 anim-fade-up d1" style="margin-bottom:3vh">Tudo para sua agenda<br><strong>funcionar sozinha.</strong></h2>
+  <div class="feat-grid">
+    <div class="feat-card anim-fade-up d2">
+      <div class="feat-icon">🤖</div>
+      <div class="feat-text">
+        <h3>Atendimento 24h pela Sofia</h3>
+        <p>Responde em segundos em linguagem natural, qualquer dia, qualquer hora. Entende reagendamentos, dúvidas e cancelamentos.</p>
+      </div>
+    </div>
+    <div class="feat-card anim-fade-up d3">
+      <div class="feat-icon">💳</div>
+      <div class="feat-text">
+        <h3>PIX e cartão antecipados</h3>
+        <p>Link de pagamento enviado no momento certo da conversa. PIX ou cartão de crédito direto via Mercado Pago — o valor cai na sua conta antes da consulta.</p>
+      </div>
+    </div>
+    <div class="feat-card anim-fade-up d4">
+      <div class="feat-icon">🔔</div>
+      <div class="feat-text">
+        <h3>Lembretes que lotam a agenda</h3>
+        <p>Confirmações automáticas 24h e 12h antes da consulta. Reduz faltas e libera seu contato para situações excepcionais.</p>
+      </div>
+    </div>
+    <div class="feat-card anim-fade-up d5">
+      <div class="feat-icon">📊</div>
+      <div class="feat-text">
+        <h3>Painel completo em tempo real</h3>
+        <p>Agenda, pagamentos, conversas, histórico e relatórios (receita, taxa de falta, ocupação) no mesmo lugar.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     SLIDE 7 — PAINEL
+══════════════════════════════ -->
+<div class="slide s7">
+  <p class="slide-label anim-fade-in">Painel Administrativo</p>
+  <h2 class="slide-h2 anim-fade-up d1" style="margin-bottom:2.5vh">Tudo que aconteceu hoje,<br><strong>na palma da mão.</strong></h2>
+  <div class="panel-layout">
+    <div class="metric-stack">
+      <div class="metric-card anim-scale-in d2">
+        <div class="m-lbl">Receita do mês</div>
+        <div class="m-val">R$ 14.280</div>
+        <div class="m-sub">82% da meta mensal ↑</div>
+      </div>
+      <div class="metric-card anim-scale-in d3">
+        <div class="m-lbl">Taxa de no-show</div>
+        <div class="m-val">4%</div>
+        <div class="m-sub">vs 23% sem automação</div>
+      </div>
+      <div class="metric-card anim-scale-in d4">
+        <div class="m-lbl">Ocupação da agenda</div>
+        <div class="m-val">87%</div>
+        <div class="m-sub">69 de 80 slots preenchidos</div>
+      </div>
+      <div class="metric-card anim-scale-in d5">
+        <div class="m-lbl">Ticket médio</div>
+        <div class="m-val">R$ 247</div>
+        <div class="m-sub">últimos 30 dias</div>
+      </div>
+    </div>
+    <div class="chart-wrap anim-fade-up d2">
+      <div class="chart-title">Receita mensal (R$)</div>
+      <div style="height:clamp(160px,28vh,280px)">
+        <canvas id="revenueChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     SLIDE 8 — ESPECIALIDADES
+══════════════════════════════ -->
+<div class="slide s8">
+  <p class="slide-label anim-fade-in">Para cada especialidade</p>
+  <h2 class="slide-h2 anim-fade-up d1" style="margin-bottom:3vh">Sofia aprende o<br><strong>vocabulário do seu nicho.</strong></h2>
+  <div class="spec-grid">
+    <div class="spec-card anim-fade-up d2">
+      <div class="s-icon">❤️</div>
+      <h3>Cardiologia</h3>
+      <p>Confirmação de exames pré-consulta, encaixes em slots liberados, retornos programados.</p>
+      <div class="spec-tags"><span class="spec-tag">Holter</span><span class="spec-tag">Ecocardio</span><span class="spec-tag">Retorno</span></div>
+    </div>
+    <div class="spec-card anim-fade-up d3">
+      <div class="s-icon">🦷</div>
+      <h3>Odontologia</h3>
+      <p>Pagamento antecipado antes da cadeira, confirmação por etapa de tratamento.</p>
+      <div class="spec-tags"><span class="spec-tag">Implante</span><span class="spec-tag">Ortodontia</span><span class="spec-tag">Limpeza</span></div>
+    </div>
+    <div class="spec-card anim-fade-up d4">
+      <div class="s-icon">🧠</div>
+      <h3>Psicologia</h3>
+      <p>Confirmações discretas sem expor motivo da consulta. Reagendamentos confidenciais.</p>
+      <div class="spec-tags"><span class="spec-tag">Sigilo</span><span class="spec-tag">Retorno mensal</span></div>
+    </div>
+    <div class="spec-card anim-fade-up d5">
+      <div class="s-icon">🥗</div>
+      <h3>Nutrição</h3>
+      <p>Retornos a cada 30 dias agendados automaticamente, cobrança de pacotes antecipada.</p>
+      <div class="spec-tags"><span class="spec-tag">Bioimpedância</span><span class="spec-tag">Pacote</span></div>
+    </div>
+    <div class="spec-card anim-fade-up d5">
+      <div class="s-icon">🏃</div>
+      <h3>Fisioterapia</h3>
+      <p>Séries de sessões agendadas de uma vez, lembretes de frequência, reagendamentos ágeis.</p>
+      <div class="spec-tags"><span class="spec-tag">RPG</span><span class="spec-tag">Pilates</span><span class="spec-tag">Pós-cirúrgico</span></div>
+    </div>
+    <div class="spec-card anim-fade-up d6">
+      <div class="s-icon">✨</div>
+      <h3>Estética</h3>
+      <p>Protocolos em sequência automática, lembretes pós-procedimento, retornos pré-agendados.</p>
+      <div class="spec-tags"><span class="spec-tag">Botox</span><span class="spec-tag">Laser</span><span class="spec-tag">Peeling</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     SLIDE 9 — SEGURANÇA
+══════════════════════════════ -->
+<div class="slide s9">
+  <p class="slide-label anim-fade-in" style="text-align:center">Segurança e Privacidade</p>
+  <h2 class="slide-h2 anim-fade-up d1" style="text-align:center">Dados dos seus pacientes<br><strong>100% protegidos.</strong></h2>
+  <div class="sec-grid">
+    <div class="sec-card anim-scale-in d2">
+      <div class="s-icon">🔒</div>
+      <h3>LGPD Compliant</h3>
+      <p>Consentimento explícito do paciente, dados criptografados em trânsito e em repouso. DPA incluído no contrato.</p>
+    </div>
+    <div class="sec-card anim-scale-in d3">
+      <div class="s-icon">🏗️</div>
+      <h3>Isolamento por clínica</h3>
+      <p>Cada clínica acessa apenas seus dados (RLS no banco). Impossível cruzar informações entre clientes.</p>
+    </div>
+    <div class="sec-card anim-scale-in d4">
+      <div class="s-icon">🇧🇷</div>
+      <h3>Servidor no Brasil</h3>
+      <p>Infraestrutura hospedada em São Paulo (Fly.io região GRU). Seus dados nunca saem do território nacional.</p>
+    </div>
+    <div class="sec-card anim-scale-in d5">
+      <div class="s-icon">🛡️</div>
+      <h3>Sem compartilhamento</h3>
+      <p>Nenhum dado de paciente é vendido ou compartilhado com terceiros. Sofia processa tudo dentro da infra Clinwave.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     SLIDE 10 — INVESTIMENTO
+══════════════════════════════ -->
+<div class="slide s10">
+  <p class="slide-label anim-fade-in">Investimento</p>
+  <h2 class="slide-h2 anim-fade-up d1" style="margin-bottom:1.5vh">Você paga pelo tamanho<br>da <strong>sua operação.</strong></h2>
+  <p class="calc-intro anim-fade-up d2">
+    Sem planos engessados. A mensalidade é calculada a partir de 3 fatores: número de profissionais, volume de atendimentos e quantidade de números WhatsApp. Veja os perfis mais comuns:
+  </p>
+  <div class="calc-promo anim-fade-up d2">
+    <span class="promo-pulse"></span>
+    <strong>Implementação por nossa conta</strong> · condição válida até 14/06
+  </div>
+  <div class="plans-grid">
+    <div class="plan-card anim-scale-in d3">
+      <div class="plan-badge">Perfil 1</div>
+      <h3>Profissional autônomo</h3>
+      <p class="plan-desc" style="margin-top:14px">1 profissional · até 100 atendimentos/mês · 1 número WhatsApp</p>
+      <ul class="plan-items">
+        <li>Sofia 24h no WhatsApp</li>
+        <li>Agendamento automático</li>
+        <li>PIX e cartão antecipados</li>
+        <li>Lembretes 24h + 12h antes</li>
+        <li>Painel com relatórios</li>
+      </ul>
+    </div>
+    <div class="plan-card featured anim-scale-in d4">
+      <div class="plan-badge">⭐ Perfil 2 · Mais comum</div>
+      <h3>Clínica média</h3>
+      <p class="plan-desc" style="margin-top:14px">2–3 profissionais · 100–300 atendimentos/mês · 2 números</p>
+      <ul class="plan-items">
+        <li>Tudo da operação solo, mais:</li>
+        <li>Multi-agenda por profissional</li>
+        <li>2 números WhatsApp em paralelo</li>
+        <li>Suporte prioritário</li>
+      </ul>
+    </div>
+    <div class="plan-card anim-scale-in d5">
+      <div class="plan-badge">Perfil 3</div>
+      <h3>Clínica grande</h3>
+      <p class="plan-desc" style="margin-top:14px">4–6 profissionais · 300–600 atendimentos/mês · 2+ números</p>
+      <ul class="plan-items">
+        <li>Tudo da clínica média, mais:</li>
+        <li>Volume alto de atendimentos</li>
+        <li>SLA por contrato</li>
+        <li>Acompanhamento próximo</li>
+      </ul>
+    </div>
+  </div>
+  <div class="calc-footer anim-fade-up d6">
+    <div class="calc-footer-left">
+      <strong>Quer saber quanto custa para a sua clínica?</strong> Proposta personalizada em até 1 dia útil.
+    </div>
+    <div class="calc-footer-right">
+      📱 Fale com a gente no WhatsApp
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     SLIDE 11 — FAQ
+══════════════════════════════ -->
+<div class="slide s11">
+  <p class="slide-label anim-fade-in">Dúvidas Frequentes</p>
+  <h2 class="slide-h2 anim-fade-up d1" style="margin-bottom:3vh">Respondemos as principais<br><strong>objeções.</strong></h2>
+  <div class="faq-grid">
+    <div class="faq-card anim-fade-up d2">
+      <div class="faq-q">Em quanto tempo a Sofia começa a operar?</div>
+      <div class="faq-a">Em até 48 horas. Nossa equipe conecta o WhatsApp Business, configura serviços, horários e treina a Sofia com o vocabulário da sua especialidade. Você recebe tudo pronto para operar.</div>
+    </div>
+    <div class="faq-card anim-fade-up d3">
+      <div class="faq-q">E se a Sofia errar com um paciente?</div>
+      <div class="faq-a">Sofia opera por roteiros rígidos — quase não há margem para improviso. Você recebe notificação no seu WhatsApp a cada agendamento e a cada pagamento, e tem o histórico completo das conversas no painel. Se precisar intervir, é só responder pelo seu WhatsApp normalmente.</div>
+    </div>
+    <div class="faq-card anim-fade-up d4">
+      <div class="faq-q">Já tenho um sistema de gestão. Funciona junto?</div>
+      <div class="faq-a">O painel Clinwave já funciona como sua central de agendamento, pagamentos e histórico — substitui planilhas por completo. Integração com Google Calendar está em desenvolvimento (release próximo). Outros sistemas (iClinic, Doctoralia, Conexa) entram via análise técnica sob demanda.</div>
+    </div>
+    <div class="faq-card anim-fade-up d5">
+      <div class="faq-q">Existe fidelidade ou multa de cancelamento?</div>
+      <div class="faq-a">Não. A primeira contratação cobre setup + 3 meses de operação. Após isso, é mês a mês, sem multa, sem fidelidade. Sem pegadinhas.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     SLIDE 12 — CTA
+══════════════════════════════ -->
+<div class="slide s12">
+  <h2 class="cta-h anim-fade-up d1">
+    Sua clínica pronta para<br>atender no WhatsApp <em>em 48h.</em>
+  </h2>
+  <p class="cta-sub anim-fade-up d2">
+    A Clinwave cuida da configuração, treinamento e suporte.<br>Você foca no que importa: atender bem.
+  </p>
+  <div class="cta-steps anim-fade-up d3">
+    <div class="cta-step">
+      <div class="cs-num">1</div>
+      <p>Preencha o formulário ou nos chame no WhatsApp</p>
+    </div>
+    <div class="cta-step">
+      <div class="cs-num">2</div>
+      <p>Nossa equipe entra em contato em até 1 dia útil</p>
+    </div>
+    <div class="cta-step">
+      <div class="cs-num">3</div>
+      <p>Go-live em 48h com Sofia operando na sua clínica</p>
+    </div>
+  </div>
+  <div class="cta-contacts anim-fade-up d4">
+    <a href="https://wa.me/5561995815346?text=Olá, quero conhecer o Clinwave!" target="_blank" class="cta-btn btn-primary">
+      📱 Falar no WhatsApp
+    </a>
+    <a href="mailto:contato@clinwave.com.br" class="cta-btn btn-ghost">
+      ✉️ contato@clinwave.com.br
+    </a>
+  </div>
+</div>
+
+</div><!-- /.deck -->
+
+<!-- Navigation -->
+<div class="nav">
+  <button class="nav-btn" onclick="prev()">←</button>
+  <span class="nav-counter"><span id="cur">1</span> / <span id="tot"></span></span>
+  <button class="nav-btn" onclick="next()">→</button>
+</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const total  = slides.length;
+let current  = 0;
+
+document.getElementById('tot').textContent = total;
+
+function show(n) {
+  if (n < 0) n = 0;
+  if (n >= total) n = total - 1;
+  slides[current].classList.remove('active');
+  current = n;
+  slides[current].classList.add('active');
+
+  // Re-trigger animations
+  const anims = slides[current].querySelectorAll('[class*="anim-"]');
+  anims.forEach(el => {
+    el.style.animation = 'none';
+    el.offsetHeight; // reflow
+    el.style.animation = '';
+  });
+
+  document.getElementById('cur').textContent = current + 1;
+  document.getElementById('bar').style.width = ((current + 1) / total * 100) + '%';
+
+  // Init chart on slide 7
+  if (current === 6 && !window._chartDone) {
+    window._chartDone = true;
+    new Chart(document.getElementById('revenueChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Dez', 'Jan', 'Fev', 'Mar', 'Abr', 'Mai'],
+        datasets: [{
+          label: 'Receita (R$)',
+          data: [8200, 9400, 11200, 12800, 13500, 14280],
+          backgroundColor: 'rgba(42,107,68,.8)',
+          borderColor: '#3A8A58',
+          borderWidth: 1.5,
+          borderRadius: 6,
+          borderSkipped: false
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { color: 'rgba(255,255,255,.05)' }, ticks: { color: 'rgba(255,255,255,.5)', font: { size: 11 } } },
+          y: {
+            grid: { color: 'rgba(255,255,255,.05)' },
+            ticks: {
+              color: 'rgba(255,255,255,.5)', font: { size: 10 },
+              callback: v => 'R$ ' + (v/1000).toFixed(0) + 'k'
+            }
+          }
+        }
+      }
+    });
+  }
+}
+
+function next() { show(current + 1); }
+function prev() { show(current - 1); }
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); }
+  if (e.key === 'ArrowLeft')  { e.preventDefault(); prev(); }
+});
+
+document.querySelector('.deck').addEventListener('click', e => {
+  if (!e.target.closest('.nav') && !e.target.closest('a') && !e.target.closest('button')) next();
+});
+
+// Touch swipe
+let tx = 0;
+document.addEventListener('touchstart', e => tx = e.touches[0].clientX, { passive: true });
+document.addEventListener('touchend',   e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  if (Math.abs(dx) > 50) dx < 0 ? next() : prev();
+}, { passive: true });
+
+show(0);
+</script>
+</body>
+</html>
